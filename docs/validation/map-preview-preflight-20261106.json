@@ -1,0 +1,129 @@
+{
+  "recorded_at": "2026-11-06T14:26:05.231729+00:00",
+  "base_archived_sha": "7fde05c85cf8b90ba072c7b87d64ba1e01639209",
+  "preserved_original_sha": "01890dd6021052f28f662bcc96b57aa5391d11d2",
+  "branch": "ai/codex/map-preview-preflight-20261106",
+  "path": "/workspace/map-deployability",
+  "map_remote_deployment_attempts": 0,
+  "remote_write_or_credential_operations_this_round": 0,
+  "actual_provider_calls": 0,
+  "change": "Separate provider-off preview entry plus isolated preview build and offline preflight. Existing candidate and production paths preserved. Exact page allowlist blocks encoded API/router reinterpretation and server-action POSTs.",
+  "checks": {
+    "typecheck": "pass",
+    "lint": "pass",
+    "sites_build": "pass",
+    "independent_build": "pass",
+    "provider_off_preview_build": "pass",
+    "contract": "pass",
+    "preview_policy_and_preflight_unit": {
+      "passed": 2,
+      "failed": 0
+    },
+    "provider_off_browser": {
+      "passed": 3,
+      "failed": 0,
+      "repeat_each": 3
+    },
+    "existing_independent_auth_model": {
+      "passed": 8,
+      "failed": 0
+    },
+    "existing_workerd_runtime": {
+      "passed": 2,
+      "failed": 0
+    },
+    "existing_independent_browser": {
+      "passed": 12,
+      "failed": 0,
+      "repeat_each": 3
+    },
+    "preflight": {
+      "offlinePackageValid": true,
+      "codeErrors": [],
+      "resourceName": "map-pwa-preview",
+      "authorityClass": "OwnerAuthority",
+      "authorityBinding": "MAP_AUTHORITY",
+      "providerCallCaps": {
+        "naver": 0,
+        "kakao": 0,
+        "google": 0
+      },
+      "deploymentAttempted": false,
+      "deploymentAuthorized": false,
+      "externalGates": [
+        "VERIFY_MAP_ACCOUNT_FREE_PLAN",
+        "VERIFY_MAP_DEPLOY_API_NETWORK",
+        "VERIFY_MAP_WRITE_AUTHORIZATION",
+        "PROVISION_HTTPS_ORIGIN_AND_OWNER_AUTH",
+        "PROVISION_REMOTE_AUTHORITY",
+        "OBTAIN_SPECIFIC_PREVIEW_APPROVAL"
+      ],
+      "note": "No credential values, remote API requests or deployment commands are read/executed by this checker. A valid offline package is not hosting readiness."
+    }
+  },
+  "cpu_estimate": {
+    "node": "v24.22.1",
+    "algorithm": "PBKDF2-SHA256",
+    "iterations": 100000,
+    "samples": 10,
+    "medianWallMs": 16.796426999999994,
+    "maxWallMs": 21.603699999999996,
+    "medianNodeProcessCpuMs": 16.85,
+    "maxNodeProcessCpuMs": 23.59,
+    "scope": "Node/OpenSSL local estimate only; not workerd/Cloudflare billed CPU or startup measurement; hash unchanged."
+  },
+  "package_metrics": {
+    "javascriptModuleCount": 61,
+    "javascriptTotalRawBytes": 1163465,
+    "javascriptSumPerModuleGzipBytes": 354277,
+    "entryBytes": 218971,
+    "officialUncompressedLimitBytes": 67108864,
+    "rawBelowDocumentedLimit": true,
+    "remoteStartupTimeMs": null,
+    "remoteWorkerCpuMs": null,
+    "remoteDoCpuMs": null,
+    "note": "Offline module-size estimate; no actual upload or remote CPU/startup validation."
+  },
+  "demonstrated_code_issue_fixed": "The archived general-purpose worker lacked a hard provider-off deployment mode; omitting keys alone did not enforce a zero-call policy. New preview entry blocks provider paths even with configured fixture credentials.",
+  "risks_not_demonstrated_deployment_failures": [
+    "Remote outer Worker CPU/SSR <= Free budget",
+    "Remote global startup <=1 second",
+    "Real account free plan eligibility and remaining shared quotas",
+    "Actual Cloudflare upload/DO migration acceptance",
+    "Real HTTPS/Android/iPhone installability"
+  ],
+  "external_blockers": {
+    "host": "MAP account/free plan and workers.dev origin not selected/verified",
+    "permission": "No ready MAP write binding observed. Separately confirmed OAuth only user:read/account:read/offline_access; not MAP write authorization. Additional workers_scripts:write is proposed only, not granted.",
+    "network": "Selected executor enforced allowlist lacks api.cloudflare.com; actual workers.dev QA host also needs approved access. No network-policy change or denied-path retry.",
+    "owner_auth": "New owner hash/salt, generation and exact MAP_ORIGIN not provisioned",
+    "resources": "Proposed map-pwa-preview Worker and its SQLite OwnerAuthority/MAP_AUTHORITY have not been created",
+    "provider_credentials": "Not copied or requested; provider caps enforced as all zero for first preview",
+    "specific_approval": "New MAP resources/auth scopes/remote preview creation awaits exact approval"
+  },
+  "windows_patch": {
+    "status": "not_applied_or_reimplemented",
+    "provided_sha256": "b77b26e289a36e7851fea2919fba9e8cdd9995daba22bbe7f6a71f30c4729695",
+    "provided_bytes": 2317,
+    "overlap_files": [
+      "scripts/build-independent.mjs",
+      "tests/independent/runtime.test.mjs"
+    ],
+    "both_files_unchanged_from_archive": true,
+    "combined_windows_candidate_tested": false
+  },
+  "initial_test_errors_corrected": [
+    "Playwright APIRequest did not send Secure localhost session cookie: switched probes to same-origin browser fetch.",
+    "Back navigation evaluation raced framework navigation: waited for root form locator."
+  ],
+  "not_run": [
+    "Cloudflare remote deploy or versions upload, including remote dry run",
+    "MAP whoami/token expansion/new OAuth",
+    "New remote Worker/namespace/secrets/access settings",
+    "Paid plan/provider requests",
+    "Physical device installation",
+    "GitHub publication of this new branch",
+    "Space transfer retry"
+  ],
+  "verdict": "OFFLINE PROVIDER-OFF PACKAGE VALIDATED; REMOTE DEPLOYMENT PENDING SPECIFIC AUTHORIZATION/SETUP"
+}

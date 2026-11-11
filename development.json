@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "project": "MAP",
+  "tasks": {
+    "setup": [
+      [
+        "npm",
+        "run",
+        "install:ci"
+      ]
+    ],
+    "dev": [
+      [
+        "npm",
+        "run",
+        "dev"
+      ]
+    ],
+    "check": [
+      [
+        "npm",
+        "exec",
+        "--no",
+        "--",
+        "tsc",
+        "--noEmit"
+      ]
+    ],
+    "lint": [
+      [
+        "npm",
+        "run",
+        "lint"
+      ]
+    ],
+    "build": [
+      [
+        "npm",
+        "run",
+        "build"
+      ]
+    ],
+    "test-unit": [
+      [
+        "npm",
+        "run",
+        "test:directions"
+      ]
+    ],
+    "test-integration": [
+      [
+        "node",
+        "scripts/check-nearby.mjs"
+      ],
+      [
+        "npm",
+        "run",
+        "test:audit"
+      ]
+    ],
+    "test-browser": [
+      [
+        "npm",
+        "run",
+        "test:browser"
+      ]
+    ],
+    "test": [
+      [
+        "node",
+        "scripts/check-nearby.mjs"
+      ],
+      [
+        "npm",
+        "run",
+        "test:audit"
+      ],
+      [
+        "npm",
+        "run",
+        "test:directions"
+      ]
+    ],
+    "install-hooks": [
+      [
+        "git",
+        "config",
+        "--local",
+        "core.hooksPath",
+        ".githooks"
+      ]
+    ],
+    "build-independent": [
+      [
+        "npm",
+        "run",
+        "build:independent"
+      ]
+    ],
+    "test-independent": [
+      [
+        "npm",
+        "run",
+        "test:independent"
+      ]
+    ],
+    "test-independent-browser": [
+      [
+        "npm",
+        "run",
+        "test:independent:browser"
+      ]
+    ],
+    "preview-independent": [
+      [
+        "npm",
+        "run",
+        "preview:independent"
+      ]
+    ],
+    "test-independent-runtime": [
+      [
+        "npm",
+        "run",
+        "test:independent:runtime"
+      ]
+    ],
+    "build-preview": [
+      [
+        "npm",
+        "run",
+        "build:preview"
+      ]
+    ],
+    "preflight-preview": [
+      [
+        "npm",
+        "run",
+        "preflight:preview"
+      ]
+    ],
+    "test-preview": [
+      [
+        "npm",
+        "run",
+        "test:preview"
+      ]
+    ],
+    "test-preview-browser": [
+      [
+        "npm",
+        "run",
+        "test:preview:browser"
+      ]
+    ]
+  },
+  "limitations": [],
+  "operating_actions_excluded": [
+    "deploy",
+    "merge",
+    "send",
+    "schedule",
+    "migrate-production"
+  ]
+}

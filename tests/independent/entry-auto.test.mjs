@@ -1,0 +1,26 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {runInNewContext} from 'node:vm';
+import {readFile} from 'node:fs/promises';
+import {publicEntryScript,publicEntryHtml} from '../../independent/public-entry.mjs';
+import {entryPendingKey,entryResetScript,clearPublicEntryPending} from '../../independent/entry-state.mjs';
+import {loginPwaScript} from '../../independent/login-pwa.mjs';
+function fixture({pending=null,storageFailure=null,frame=false,replaceFailure=false}={}){
+ const values=new Map(pending===null?[]:[[entryPendingKey,pending]]),events=[],target={},win={top:target,self:frame?{}:target};
+ const storage={getItem(key){if(storageFailure==='get')throw Error('synthetic denied');assert.equal(key,entryPendingKey);return values.get(key)??null;},setItem(key,value){if(storageFailure==='set')throw Error('synthetic denied');assert.equal(key,entryPendingKey);events.push('set');if(storageFailure!=='noop')values.set(key,value);},removeItem(key){if(storageFailure==='remove')throw Error('synthetic denied');assert.equal(key,entryPendingKey);events.push('remove');values.delete(key);}};
+ const scope={window:win,sessionStorage:storage,location:{replace(target){events.push(['replace',target]);if(replaceFailure)throw Error('synthetic navigation refused');}},navigator:{},document:new Proxy({},{get(){throw Error('No DOM/private input read allowed');}})};
+ return {scope,events,values,storage};
+}
+test('committed public document requests only fixed root via replace after recording its own guard',()=>{const f=fixture();runInNewContext(publicEntryScript,f.scope);assert.deepEqual(f.events,['set',['replace','/']]);assert.equal(f.values.get(entryPendingKey),'pending');});
+test('repeated cross-site landing and refresh model cannot repeat automatic navigation while pending',()=>{const f=fixture();for(let i=0;i<5;i++)runInNewContext(publicEntryScript,f.scope);assert.equal(f.events.filter(e=>Array.isArray(e)).length,1);});
+for(const value of ['pending','untrusted-value',''])test('existing loop marker disables auto: '+JSON.stringify(value),()=>{const f=fixture({pending:value});runInNewContext(publicEntryScript,f.scope);assert.deepEqual(f.events,[]);});
+for(const storageFailure of ['get','set','noop'])test('unavailable or non-persistent storage keeps manual fallback: '+storageFailure,()=>{const f=fixture({storageFailure});runInNewContext(publicEntryScript,f.scope);assert.equal(f.events.some(e=>Array.isArray(e)),false);assert.match(publicEntryHtml,/<a href="\/" rel="noreferrer">MAP 열기<\/a>/);});
+test('missing storage and script-blocked model never navigate; static manual/noscript stay present',()=>{const f=fixture();delete f.scope.sessionStorage;runInNewContext(publicEntryScript,f.scope);assert.equal(f.events.length,0);assert.match(publicEntryHtml,/<noscript>/);const blocked=fixture();assert.equal(blocked.events.length,0);});
+test('frame guard prevents navigation even if an isolated VM ignores real frame CSP',()=>{const f=fixture({frame:true});runInNewContext(publicEntryScript,f.scope);assert.equal(f.events.length,0);});
+test('navigation refusal remains pending, preserving manual retry without automatic loops',()=>{const f=fixture({replaceFailure:true});runInNewContext(publicEntryScript,f.scope);runInNewContext(publicEntryScript,f.scope);assert.deepEqual(f.events,['set',['replace','/']]);});
+test('successful login document clears only own guard and does not initiate another navigation',()=>{const f=fixture({pending:'pending'});f.values.set('unrelated','keep');runInNewContext(loginPwaScript,f.scope);assert.deepEqual(f.events,['remove']);assert.equal(f.values.get('unrelated'),'keep');assert.equal(f.values.has(entryPendingKey),false);});
+test('successful app mount clears only own guard; a later external-entry model may auto again',()=>{const f=fixture();runInNewContext(publicEntryScript,f.scope);f.values.set('unrelated','keep');runInNewContext('('+clearPublicEntryPending.toString()+')()', {...f.scope,entryPendingKey});runInNewContext(publicEntryScript,f.scope);assert.deepEqual(f.events,['set',['replace','/'],'remove','set',['replace','/']]);assert.equal(f.values.get('unrelated'),'keep');});
+test('storage-reset refusal does not fail safe app/login display; future manual entry is conservative',()=>{const f=fixture({pending:'pending',storageFailure:'remove'});runInNewContext(entryResetScript,f.scope);runInNewContext('('+clearPublicEntryPending.toString()+')()', {...f.scope,entryPendingKey});runInNewContext(publicEntryScript,f.scope);assert.equal(f.events.length,0);});
+test('no URL/referrer/cookie/history input, HTTP/API/POST, timers or blanket storage deletion in entry script',()=>{assert.doesNotMatch(publicEntryScript,/search|hash|referrer|cookie|fetch|XMLHttpRequest|form|submit|history|setTimeout|clear\(/i);assert.equal(publicEntryScript.split("location.replace('/');").length-1,1);});
+test('actual app reset hook occurs at mount, with no auth-policy change',async()=>{const s=await readFile(new URL('../../independent/OwnerControls.tsx',import.meta.url),'utf8');assert.match(s,/useEffect\(\(\) => \{ clearPublicEntryPending\(\); \}, \[\]\)/);assert(s.includes('<InstallStatus/>'));});
+// These VM cases do not execute browser SameSite, Fetch Metadata, history or BFCache.

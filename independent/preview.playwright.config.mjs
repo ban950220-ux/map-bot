@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({testDir:'../tests/independent',testMatch:'preview-browser.spec.mjs',workers:1,retries:0,timeout:45000,reporter:[['list']],outputDir:'../test-results/provider-off',use:{browserName:'chromium',headless:true,serviceWorkers:'allow',...(process.env.MAP_CHROMIUM_EXECUTABLE_PATH?{launchOptions:{executablePath:process.env.MAP_CHROMIUM_EXECUTABLE_PATH}}:{}),trace:'off'}});

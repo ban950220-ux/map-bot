@@ -1,0 +1,5 @@
+export default function InstallPage() {
+  // The owner-auth return needs a document request, without framework RSC prefetch.
+  // eslint-disable-next-line @next/next/no-html-link-for-pages
+  return <main style={{maxWidth:640, margin:'auto', padding:24}}><h1>가까운 한 끼 앱 설치</h1><p>상단 앱 설치 상태에서 브라우저의 설치 제안과 서비스 워커 등록 상태를 확인할 수 있습니다. 설치 제안이 있을 때만 앱 설치 버튼이 켜집니다. 제안이 없다는 사실만으로 설치 불가로 판정하지 않습니다.</p><p>Android Chrome에서 아래 항목을 각각 확인하세요. 설치 요청 수락만으로 설치·실행·로그인 유지가 모두 완료된 것은 아닙니다.</p><ol><li>일반 Chrome에서 MAP 전용 암호로 로그인합니다. ChatGPT 비밀번호는 사용하지 마세요.</li><li>브라우저 메뉴의 앱 설치를 마친 뒤 홈 아이콘으로 엽니다. 바로가기 만들기는 앱 설치 완료와 다릅니다.</li><li>주소창 없는 앱 창과 웹의 화면이 같은지 확인하고, 앱을 완전히 닫았다가 10초 이내 다시 열어 로그인 화면인지 확인합니다.</li><li>명시적으로 로그아웃한 뒤 재실행하면 로그인 화면이 나오는지 확인합니다. 문제가 있으면 암호 대신 첫 화면의 주소 경로와 관측 결과만 알려주세요.</li></ol><p>iPhone Safari는 공유 메뉴에서 홈 화면에 추가 후 웹 앱으로 열기를 선택하세요. 설치 메뉴의 제공 여부는 기기와 브라우저에 따라 달라집니다.</p><p>지도 기능과 로그인은 인터넷 연결이 필요합니다. 연결이 끊기면 공용 안내만 표시합니다. 위치·검색 결과·인증 화면은 오프라인 캐시에 저장하지 않습니다. 현재 로그인 세션은 최대 1시간 후 만료됩니다. 설치 성공과 재실행 후 로그인 유지는 별도 확인 항목입니다.</p><a href="/" style={{display:'inline-block',padding:12}}>지도로 돌아가기</a></main>;
+}

@@ -1,0 +1,17 @@
+# Unapproved session policy integration
+
+Latest73650a automatic entry/SW preserved. No operating default: missing/invalid MAP_SESSION_POLICY blocks new login/refresh/revoke-others. Synthetic tests explicitly inject30d idle/365d absolute/24h renewal; values are examples only. This is not infinite login and is not a user-selected operating policy. All expiries remain server-authoritative.
+
+Only visible foreground entry or recent input can schedule same-origin POST refresh. Client requests at most once per5min while active; server extends expiry at most once per24h. GET/app reads, background timers, public assets, SW and prefetch do not extend sessions. Tokens remain only in host-only Secure/HttpOnly/Strict cookies; no localStorage/SW/auth-response cache.
+
+Existing schema1 sessions are read until original stored deadline; refresh never upgrades them. Mutating operations persist schema2 in same existing owner record. Login creates schema2 rolling sessions. Max16 combined sessions, common5/5min password throttle, password step-up for revoke-others. Storage commit precedes cookie creation/deletion. Late renewed cookies cannot undo committed server revocation, though a stale browser cookie may remain and require another login.
+
+Rollback to old schema1 binary reads schema2 as invalid and returns503. This intentionally prevents revoked-token reactivation but can block all login until a schema2-aware forward recovery. Never restore an old owner snapshot or merely relabel schema2 as schema1. No remote migration/rollback is authorized here.
+
+Longer valid sessions increase lost-device/token exposure. Revoke-others requires an existing live device session plus MAP password; if every session is lost but the MAP password is known, sign in on another device and use password-verified revoke-others. If the password is unavailable or compromise requires generation rotation, recovery requires a separate explicit operation and is not added here. Browser cookie clearing, logout/revocation, expiry, cap eviction or security rotation still require login.
+
+Trial uses synthetic credentials and clock boundaries; no actual30/365day observation. Device/browser cookie persistence remains NOT_RUN. Real policy deployment needs exact duration/schema2 persistence/rollback-availability approval and fresh Free/target/namespace checks; no new keys or provider services are needed.
+
+Each new session stores its exact policy snapshot. A changed policy never silently extends or shortens old sessions: they remain valid until their original deadline, but mismatched policy refresh is refused (no extension/cookie). New sign-in uses only the newly explicit policy. Missing policy leaves existing sessions readable and revocable; schema1 logout keeps schema1 when no policy is configured. Empty authority never initializes without explicit policy. Finite parameter validation bounds are technical limits, not approved operating lifetimes.
+
+2026-11-11 explicit user approval: map-owner-30d-90d-v1; idle2592000000/absolute7776000000/renew86400000ms. Production still requires explicit MAP_SESSION_POLICY; no implicit default. New schema1 sessions are not promoted. Terminal absolute-cap/legacy/policy-mismatch sessions return renewable=false so a mounted client stops automatic refresh; eligible sessions receive next-delay hints. Recovery bundle uses the same schema2-aware code with explicit map-recovery-1h-v1 (idle/absolute3600000,renew1800000), preserves revocation and original deadlines, and is preparation only. No old snapshot restoration.
