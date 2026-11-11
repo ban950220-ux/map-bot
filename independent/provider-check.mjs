@@ -22,6 +22,6 @@ export function createProviderCheckApp(app,transport=fetch){
    if(text!=='confirm='+smokeConfirmation)return json({code:'INVALID_CONFIRMATION'},400);
    const result=await runPublicProviderSmoke(env,transport);return json(result,result.ok?200:502);
   }
-  return off.fetch(request,env,ctx);
+  const result=await off.fetch(request,env,ctx),safeHeaders=new Headers(result.headers);for(const [key,value]of Object.entries(headers))safeHeaders.set(key,value);return new Response(result.body,{status:result.status,statusText:result.statusText,headers:safeHeaders});
  }};
 }
