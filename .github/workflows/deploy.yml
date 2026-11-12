@@ -1,0 +1,77 @@
+name: Deploy MAP Worker
+
+# Manual only. A push, pull request or merge never deploys.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "배포하려면 Worker 이름 map-pwa-preview 를 입력하세요"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-map-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    steps:
+      - name: Require typed confirmation
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: test "$CONFIRM" = "map-pwa-preview"
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: ".node-version"
+          cache: npm
+      - name: Install dependencies
+        run: npm run install:ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npm run lint
+      - name: Build full-function independent app
+        run: npm run build:independent
+      - name: Offline auth, session and packaging tests
+        env:
+          # install-return.test.mjs requires an explicit dependency location.
+          MAP_REVIEW_NODE_MODULES: ${{ github.workspace }}/node_modules
+        run: node --test "tests/independent/*.test.mjs"
+      - name: Package for the existing production Worker
+        run: npm run package:production
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx wrangler deploy --config dist-production/server/wrangler.json | tee deploy.log
+          {
+            echo "### MAP deployment"
+            echo "- Commit: \`$GITHUB_SHA\`"
+            echo "- Ref: \`$GITHUB_REF_NAME\`"
+            grep -E "Current Version ID|Version ID" deploy.log | sed 's/^/- /' || true
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify production boundary
+        run: |
+          origin=$(node -p "require('./deploy/production.json').origin")
+          check() {
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$origin$1")
+            echo "$1 -> $code (expected $2)"
+            test "$code" = "$2"
+          }
+          check / 303
+          check /install 303
+          check /api/status 401
+          check /manifest.webmanifest 200
+          check /sw.js 200
+          check /icon-192.png 200

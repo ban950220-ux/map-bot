@@ -1,0 +1,12 @@
+{
+  "name": "map-pwa-preview",
+  "origin": "https://map-pwa-preview.ban950220.workers.dev",
+  "authGeneration": "1",
+  "previewKind": "provider-enabled",
+  "sessionPolicy": {
+    "id": "map-owner-30d-90d-v1",
+    "idleMs": 2592000000,
+    "absoluteMs": 7776000000,
+    "renewEveryMs": 86400000
+  }
+}

@@ -23,6 +23,8 @@
     "preview:independent": "node scripts/preview-independent.mjs",
     "test:independent:browser": "node --import ./scripts/sites-env.mjs node_modules/@playwright/test/cli.js test --config independent/playwright.config.mjs --repeat-each=3",
     "test:independent:runtime": "node --test tests/independent/runtime.test.mjs",
+    "package:production": "node scripts/package-production.mjs",
+    "test:deploy": "node --test tests/independent/production-package.test.mjs",
     "build:preview": "node scripts/build-preview-package.mjs",
     "preflight:preview": "node scripts/preview-preflight.mjs",
     "test:preview": "node --test tests/independent/provider-off.test.mjs tests/independent/preflight.test.mjs",
