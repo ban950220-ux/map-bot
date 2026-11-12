@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import {withProviderReferrer} from '../../independent/provider-enabled.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {createIndependentWorker} from '../../independent/auth.mjs';
@@ -47,4 +48,14 @@ test('public entry has no authority dependency, while normal private requests st
   assert.equal((await f.fetch(navigationCases[0])).status,200);
   assert.equal((await f.fetch({path:'/',cookie:true,headers:{'sec-fetch-site':'same-origin'}})).status,503);
   f.env.MAP_ORIGIN='https://other.example.invalid';assert.equal((await f.fetch(navigationCases[0])).status,403);
+});
+
+
+test('provider-enabled map policy preserves the fixed cross-site entry response',async()=>{
+  const f=navigationFixture(app=>withProviderReferrer(createIndependentWorker(app)));
+  const r=await f.fetch(navigationCases[0]);
+  assert.equal(r.status,200);assert.equal(await r.text(),publicEntryHtml);
+  assert.equal(r.headers.get('referrer-policy'),'no-referrer');
+  assert.equal(r.headers.get('content-security-policy'),publicEntryCsp);
+  assert.deepEqual(f.calls,{authority:0,app:0,assets:0});
 });

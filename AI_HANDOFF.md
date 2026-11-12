@@ -1,4 +1,6 @@
-# MAP AI handoff — 2026-11-05
+# MAP AI handoff — historical 2026-11-05 baseline
+
+For the current independent Worker, read PROJECT_CONTEXT.md, docs/LOCAL_REVIEW_20261112.md and ANDROID_ACCEPTANCE.md first. The branch, Sites version and docs/source-provenance.json below are historical; they do not identify the current uncommitted runtime source or its Worker deployment. This local review does not commit, publish or query production.
 
 ## Confirmed source
 

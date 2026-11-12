@@ -1,4 +1,6 @@
 {
+  "scope": "Historical Sites inspection only; current independent Worker evidence is indexed separately",
+  "current_independent_evidence": "LOCAL_REVIEW_20261112.md",
   "inspected_at": "2026-11-05 Asia/Seoul",
   "github": {
     "url": "https://github.com/ban950220-ux/map-bot",

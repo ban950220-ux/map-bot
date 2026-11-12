@@ -7,8 +7,9 @@ import { Miniflare } from 'miniflare';
 import { createUpstream } from '../browser/upstream.mjs';
 import { installMapSdk } from '../browser/map-sdk.mjs';
 import { passwordHash } from '../../independent/auth.mjs';
+import { TEST_SESSION_POLICY_JSON } from './session-test-policy.mjs';
 export const syntheticPassword = 'synthetic-independent-owner-only';
-export async function createIndependentHarness({ preview = false, outputDirectory = 'dist-independent' } = {}) {
+export async function createIndependentHarness({ preview = false, outputDirectory = process.env.MAP_TEST_OUTPUT_DIRECTORY || 'dist-independent' } = {}) {
   const upstream = createUpstream(); const errors=[];
   let worker;
   const server = createServer(async (req,res) => {
@@ -34,7 +35,7 @@ export async function createIndependentHarness({ preview = false, outputDirector
   worker=new Miniflare({modules:['index.js',...files].map(f=>({type:'ESModule',path:path.join(root,f)})),modulesRoot:root,
     compatibilityDate:'2026-05-15',compatibilityFlags:['nodejs_compat'],cf:false,
     durableObjects:{MAP_AUTHORITY:{className:'OwnerAuthority',useSQLite:true}},
-    bindings:{MAP_LOCAL_SYNTHETIC_TEST:'1',MAP_AUTH_GENERATION:'1',MAP_ORIGIN:url,MAP_OWNER_SALT:'synthetic-independent-salt',MAP_OWNER_PASSWORD_HASH:await passwordHash(syntheticPassword,'synthetic-independent-salt'),NAVER_MAPS_CLIENT_ID:'fixture-id',NAVER_MAPS_CLIENT_SECRET:'fixture-secret',KAKAO_REST_API_KEY:'fixture-kakao'},
+    bindings:{MAP_LOCAL_SYNTHETIC_TEST:'1',MAP_AUTH_GENERATION:'1',MAP_SESSION_POLICY:TEST_SESSION_POLICY_JSON,MAP_ORIGIN:url,MAP_OWNER_SALT:'synthetic-independent-salt',MAP_OWNER_PASSWORD_HASH:await passwordHash(syntheticPassword,'synthetic-independent-salt'),NAVER_MAPS_CLIENT_ID:'fixture-id',NAVER_MAPS_CLIENT_SECRET:'fixture-secret',KAKAO_REST_API_KEY:'fixture-kakao'},
     outboundService:upstream.fetch,
     serviceBindings:{ASSETS:async request=>{
       const name=new URL(request.url).pathname;const target=path.resolve(outputDirectory,'client','.'+decodeURIComponent(name));

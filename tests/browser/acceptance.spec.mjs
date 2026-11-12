@@ -37,6 +37,19 @@ test('A normal search, actual API routes, map selection and zero-call interactio
   await page.getByRole('tab', { name: '빠른 순', exact: true }).click();
   await expect(page.locator('.place-card').first()).toContainText('1분');
   noCalls();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [360, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const selectedName = await page.locator('.place-card h3').nth(1).innerText();
+    await page.getByRole('button', { name: '지도에서 보기', exact: true }).nth(1).click();
+    await expect(page.locator('.map-selection')).toContainText(selectedName);
+    await expect(page.locator('.map-panel')).toBeFocused();
+    await expect.poll(() => page.locator('.map-panel').evaluate(el => {
+      const bounds = el.getBoundingClientRect();
+      return bounds.top >= 54 && bounds.top < innerHeight - 100;
+    })).toBe(true);
+    noCalls();
+  }
 });
 
 test('B direct brand match excludes nearer generic cafes from the route pool', async ({ app: page, harness: h }) => {
@@ -242,4 +255,22 @@ test('parking and real CSV download retain PK6, unknown store parking, and no Go
   expect(csv).toContain('"자동차분","도로km","직선km","매장주차","인근주차장"');
   expect(csv).toContain('"1.0","16.00"');expect(csv).toContain('"확인 필요","테스트 인근 공영주차장"');
   expect(csv).not.toMatch(/google|rating|review|business.status|opening.hours|평점|리뷰|영업/i);
+});
+
+test('fresh input defaults stay empty, require user values and preserve a saved comparison on reload',async({app:page,harness:h})=>{
+  const origin=page.getByLabel('출발지',{exact:true}),query=page.getByLabel('어떤 장소를 찾으세요?',{exact:true});
+  await expect(origin).toHaveValue('');
+  await expect(origin).toHaveAttribute('placeholder','주소 또는 장소명 (예: 서울역)');
+  await expect(query).toHaveValue('');expect(await query.getAttribute('placeholder')).toBeNull();
+  await page.getByRole('button',{name:'주변 장소 비교',exact:true}).click();
+  expect(await origin.evaluate(el=>el.validity.valueMissing)).toBe(true);expect(h.state.calls).toEqual([]);
+  await origin.fill(ORIGIN.address);
+  await page.getByRole('button',{name:'주변 장소 비교',exact:true}).click();
+  expect(await query.evaluate(el=>el.validity.valueMissing)).toBe(true);expect(h.state.calls).toEqual([]);
+  await search(page);await complete(page);
+  const saved=await checkpoint(page),calls=h.state.calls.length;
+  await page.reload();
+  await expect(origin).toHaveValue(ORIGIN.address);await expect(query).toHaveValue('카페');
+  await expect(page.locator('.place-card')).toHaveCount(5);
+  expect((await checkpoint(page)).input).toEqual(saved.input);expect(h.state.calls.length).toBe(calls);
 });

@@ -21,6 +21,7 @@ export const test = base.extend({
       const u = new URL(route.request().url());
       if (u.origin === h.url) return route.continue();
       if (u.origin === 'https://oapi.map.naver.com' && u.pathname === '/openapi/v3/maps.js') {
+        expect(await page.locator('script[src*="maps.js"]').evaluateAll(scripts => scripts.every(script => script.referrerPolicy === 'strict-origin-when-cross-origin'))).toBe(true);
         return route.fulfill({ contentType: 'text/javascript', body: `(${installMapSdk.toString()})()` });
       }
       blocked.push({ host: u.hostname, path: u.pathname }); await route.abort();

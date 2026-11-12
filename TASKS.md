@@ -2,7 +2,24 @@
 
 이 문서는 미완료 작업과 우선순위만 관리한다. 완료된 구현과 검증 상태는 `PROJECT_CONTEXT.md`, 구조적 제약은 `ARCHITECTURE.md`를 기준으로 한다.
 
-## Release Gate
+## Independent MAP current acceptance — 2026-11-12
+
+- [x] Same Worker full-function publication and bounded desktop live category/brand/parking/direct-route QA; real NAVER tiles, existing session, anonymous boundaries and public PWA resources verified.
+- [x] Final boundary-only policy narrowing: independent12/12, navigation48/48, type/lint/package/readback and same-session tile28 reload PASS.
+- [x] User Android search results and actual CSV5x15 supplied/confirmed.
+- [x] Map-button scroll/focus fix deployed; production390px mapTop80 and correct selection confirmed, zero new REST searches.
+- [x] Final Android map-button recheck: user confirmed 잘작동해.
+- [x] User confirmed GPS permitted success (`위치검증잘돼`, 18:45:58 KST) and no phone keyboard obscuring/clipping (`그런건없어`, 18:54:12 KST), 2026-11-12. These do not cover GPS error branches or complete device acceptance.
+- [x] Direct user reply confirms existing Android icon, address-bar-free launch, login retained after requested app close/icon relaunch, and initial screen; separate reply confirms map/route/CSV. These preceded the input UI deployment.
+- [ ] Only new input UI propagation remains in the immediate Android update check. Optional device network recovery/native host remain separate; do not repeat confirmed icon/login/map/CSV/GPS/keyboard checks.
+- [x] Requested input UI change locally verified: blank actual departure with 서울역 example; blank query/no placeholder; saved input restored. Focused1, general135, independent15, build/type/lint PASS.
+- [x] User directly approved input UI deployment; published version 4cea5cec-74a8-41d2-8a2b-1f2d433ef322, deployment c5a03d7b-7eff-4ee6-abe3-87557cf1148f, 2026-11-12 19:34:21 KST. Same-tab new UI/login, preserved settings and public resources PASS. No provider/paid calls or commit/push. See docs/INPUT_UI_20261112.md.
+- [ ] Confirm new 서울역 example and empty initial place input in the existing Android app; saved previous search may restore by design. No reinstall/storage deletion/search is needed.
+- [ ] Native host WebMCP E2E: current connected host exposes no invocation tool; deterministic shim remains separate.
+
+## Historical Sites release gate (not the current Worker backlog)
+
+The following Sites v20/v21 gates and ChatGPT-authenticated asset behavior are retained historical context. They do not override the completed Worker live searches or its public PWA assets. Current remaining acceptance is listed above and in ANDROID_ACCEPTANCE.md; local-review evidence is indexed in docs/LOCAL_REVIEW_20261112.md.
 
 - 후속 runtime 수정의 배포 gate는 2026-10-01 기존 Site v21에서 해소됐다. 현재 source/deployment/CI 정합성은 `PROJECT_CONTEXT.md`의 closure 기준을 따른다. rollback v20과 이전 v19를 보존한다.
 - [ ] **P2** 별도 과금 가능성 승인 후 제한된 production live smoke
@@ -16,7 +33,7 @@
   - 실제 Android Chromium에서 앱 설치 항목, 전용 아이콘, standalone 실행, 인증과 핵심 화면을 확인하기 전에는 설치형 Web App 완료로 판정하지 않는다.
   - `ANDROID_ACCEPTANCE.md`의 최소 checklist를 사용하고 정확한 GPS/계정 정보를 artifact에 남기지 않는다.
 
-## Browser acceptance 이후의 외부 검증
+## Historical Sites browser acceptance 이후의 외부 검증
 
 - [ ] **P2** 네이티브 WebMCP 지원 host에서 discovery → 실제 호출 E2E
   - 도구 2개의 등록/실행/schema/Google 필드 제거는 deterministic browser contract shim으로 완료했다.

@@ -26,6 +26,8 @@ function loadSdk(clientId: string) {
     const script = document.createElement("script");
     const timer = setTimeout(() => reject(new Error("지도 로딩 시간이 초과되었습니다.")), 15000);
     script.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(clientId)}`;
+    // NAVER authenticates the registered site origin; keep paths/query private.
+    script.referrerPolicy = 'strict-origin-when-cross-origin';
     script.async = true;
     script.onload = () => { clearTimeout(timer); const maps = browser().naver?.maps; if (maps) resolve(maps); else reject(new Error("지도 API를 불러오지 못했습니다.")); };
     script.onerror = () => { clearTimeout(timer); reject(new Error("지도 서버에 연결하지 못했습니다.")); };

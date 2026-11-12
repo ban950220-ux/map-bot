@@ -5,12 +5,13 @@ import { mkdir, mkdtemp, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { Miniflare } from 'miniflare';
 import { passwordHash } from '../../independent/auth.mjs';
+import { TEST_SESSION_POLICY_JSON } from './session-test-policy.mjs';
 // Miniflare's own local proxy accepts loopback Origins; keep that guard enabled.
 const origin='http://127.0.0.1';
 async function setup() {
   await mkdir(path.resolve('.sites-runtime'),{recursive:true});
   const directory=await mkdtemp(path.resolve('.sites-runtime/authority-runtime-'));
-  const root=path.resolve('dist-independent/server');
+  const root=path.resolve(process.env.MAP_TEST_OUTPUT_DIRECTORY || 'dist-independent','server');
   const files=(await readdir(root,{recursive:true})).filter(f=>/\.(?:m?js)$/.test(f)&&f!=='index.js');
   const modules=['index.js',...files].map(file=>({type:'ESModule',path:path.join(root,file)}));
   let mf;
@@ -18,7 +19,7 @@ async function setup() {
     if(mf)await mf.dispose();
     mf=new Miniflare({cf:false,durableObjectsPersist:directory,workers:[
       {name:'authority',modules,modulesRoot:root,compatibilityDate:'2026-05-15',compatibilityFlags:['nodejs_compat'],
-        bindings:{MAP_AUTH_GENERATION:generation,MAP_OWNER_SALT:'synthetic-runtime-salt',MAP_OWNER_PASSWORD_HASH:await passwordHash(password,'synthetic-runtime-salt')},
+        bindings:{MAP_AUTH_GENERATION:generation,MAP_SESSION_POLICY:TEST_SESSION_POLICY_JSON,MAP_OWNER_SALT:'synthetic-runtime-salt',MAP_OWNER_PASSWORD_HASH:await passwordHash(password,'synthetic-runtime-salt')},
         durableObjects:{LOCAL_AUTH:{className:'OwnerAuthority',useSQLite:true}},outboundService:()=>{throw Error('No external network allowed');}},
       ...workerGenerations.map((g,i)=>({name:`ingress-${i}`,modules,modulesRoot:root,compatibilityDate:'2026-05-15',compatibilityFlags:['nodejs_compat'],
         bindings:{MAP_ORIGIN:origin,MAP_AUTH_GENERATION:g},durableObjects:{MAP_AUTHORITY:{className:'OwnerAuthority',scriptName:'authority',useSQLite:true}},
